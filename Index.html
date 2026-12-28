@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎲 น้ำเต้า ปู ปลา • เขย่าลูกเต๋า 3 ลูก</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #065f46 0%, #022c22 75%, #011813 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 32px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #facc15;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+
+    /* จานรองและฝาครอบเขย่า */
+    .bowl-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 6px auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plate {
+      width: 264px;
+      height: 264px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 45%, #e2e8f0 78%, #94a3b8 100%);
+      border: 8px solid #d97706;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.65), inset 0 4px 14px rgba(0,0,0,0.25);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px;
+      position: relative;
+    }
+    .plate::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(217, 119, 6, 0.35);
+      pointer-events: none;
+    }
+
+    /* ลูกเต๋า 3 ลูก */
+    .dice {
+      width: 82px;
+      height: 82px;
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.35), inset 0 -3px 6px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+      z-index: 2;
+    }
+    .dice .emoji {
+      font-size: 38px;
+      line-height: 1.1;
+    }
+    .dice .label {
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    /* ฝาครอบทองเหลือง/แดง */
+    .lid {
+      position: absolute;
+      width: 254px;
+      height: 254px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b 70%, #450a0a 100%);
+      border: 6px solid #facc15;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.75), inset 0 6px 14px rgba(255,255,255,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      cursor: pointer;
+    }
+    .lid-knob {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 65%, #a16207 100%);
+      border: 3px solid #78350f;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+      margin-bottom: 8px;
+    }
+    .lid-text {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fef08a;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .lid.open {
+      transform: translateY(-290px) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* อนิเมชันตอนเขย่า */
+    @keyframes shakeBowl {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-14px, -10px) rotate(-6deg); }
+      30% { transform: translate(14px, 8px) rotate(6deg); }
+      45% { transform: translate(-12px, 10px) rotate(-5deg); }
+      60% { transform: translate(12px, -8px) rotate(5deg); }
+      75% { transform: translate(-8px, -6px) rotate(-3deg); }
+      90% { transform: translate(8px, 6px) rotate(3deg); }
+    }
+    .shaking {
+      animation: shakeBowl 0.65s ease-in-out;
+    }
+
+    /* แถบแสดงผลลัพธ์ */
+    .result-banner {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #facc15;
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 12px;
+    }
+    .result-banner .res-title {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .result-banner .res-val {
+      font-size: 17px;
+      font-weight: bold;
+      color: #facc15;
+      margin-top: 2px;
+    }
+
+    /* ปุ่มควบคุม */
+    .controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px 10px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-shake {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+    }
+    .btn-open {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    /* กระดานหน้าลูกเต๋าทั้ง 6 หน้า */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #10b981;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .cell {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      transition: all 0.25s;
+    }
+    .cell.hit {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+      transform: scale(1.04);
+    }
+    .cell .c-emoji { font-size: 28px; }
+    .cell .c-name { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    .cell .c-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #facc15;
+      color: #0f172a;
+      font-weight: bold;
+    }
+
+    /* ประวัติการออกผลย้อนหลัง */
+    .history-box {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .h-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🎲 น้ำเต้า ปู ปลา (เขย่า 3 ลูก)</h1>
+    <p>กดปุ่มเขย่าลูกเต๋า แล้วกดเปิดฝาเพื่อลุ้นผล</p>
+  </div>
+
+  <!-- จานและฝาครอบเขย่า -->
+  <div class="bowl-wrap" id="bowlWrap">
+    <div class="plate">
+      <div class="dice" id="dice0">
+        <div class="emoji">🍐</div>
+        <div class="label" style="color:#16a34a;">น้ำเต้า</div>
+      </div>
+      <div class="dice" id="dice1">
+        <div class="emoji">🦀</div>
+        <div class="label" style="color:#16a34a;">ปู</div>
+      </div>
+      <div class="dice" id="dice2">
+        <div class="emoji">🐟</div>
+        <div class="label" style="color:#dc2626;">ปลา</div>
+      </div>
+    </div>
+
+    <div class="lid open" id="bowlLid" onclick="openLid()">
+      <div class="lid-knob"></div>
+      <div class="lid-text">แตะเพื่อเปิดฝา</div>
+    </div>
+  </div>
+
+  <!-- แถบแสดงผลลัพธ์ -->
+  <div class="result-banner">
+    <div class="res-title">ผลลัพธ์รอบล่าสุด</div>
+    <div class="res-val" id="resultText">🍐 น้ำเต้า • 🦀 ปู • 🐟 ปลา</div>
+  </div>
+
+  <!-- ปุ่มเขย่า & เปิดฝา -->
+  <div class="controls">
+    <button class="btn btn-shake" id="btnShake" onclick="shakeDice()">🎲 ปิดฝา & เขย่า</button>
+    <button class="btn btn-open" id="btnOpen" onclick="openLid()" style="display:none;">🖐️ เปิดฝาลุ้นผล</button>
+  </div>
+
+  <!-- กระดานหน้าลูกเต๋า 6 หน้า -->
+  <div class="board" id="symbolBoard"></div>
+
+  <!-- ประวัติผลย้อนหลัง -->
+  <div class="history-box">
+    <div class="history-head">
+      <span>📜 ประวัติการเขย่าย้อนหลัง</span>
+      <button onclick="clearHistory()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">ล้างประวัติ</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div style="text-align:center;color:#64748b;font-size:12px;padding:8px;">ยังไม่มีประวัติการเขย่า</div>
+    </div>
+  </div>
+
+  <script>
+    const SYMBOLS = [
+      { id: 0, name: 'น้ำเต้า', emoji: '🍐', color: '#16a34a' },
+      { id: 1, name: 'ปู', emoji: '🦀', color: '#16a34a' },
+      { id: 2, name: 'ปลา', emoji: '🐟', color: '#dc2626' },
+      { id: 3, name: 'เสือ', emoji: '🐯', color: '#2563eb' },
+      { id: 4, name: 'ไก่', emoji: '🐓', color: '#dc2626' },
+      { id: 5, name: 'กุ้ง', emoji: '🦐', color: '#2563eb' }
+    ];
+
+    let currentRoll =;
+    let isShaking = false;
+    let isLidClosed = false;
+    let roundCount = 0;
+
+    // สร้างเสียงเขย่าลูกเต๋าด้วย Web Audio API (ไม่ต้องโหลดไฟล์เสียง)
+    function playShakeSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < 6; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(180 + Math.random() * 240, ctx.currentTime + i * 0.09);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09);
+          osc.stop(ctx.currentTime + i * 0.09 + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function renderBoard(activeIds) {
+      const ids = Array.isArray(activeIds) ? activeIds : [];
+      const board = document.getElementById('symbolBoard');
+      board.innerHTML = '';
+      SYMBOLS.forEach(sym => {
+        const count = ids.filter(id => id === sym.id).length;
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (count > 0 ? ' hit' : '');
+
+        const em = document.createElement('div');
+        em.className = 'c-emoji';
+        em.textContent = sym.emoji;
+
+        const nm = document.createElement('div');
+        nm.className = 'c-name';
+        nm.style.color = sym.color === '#16a34a' ? '#4ade80' : (sym.color === '#dc2626' ? '#f87171' : '#60a5fa');
+        nm.textContent = sym.name;
+
+        cell.appendChild(em);
+        cell.appendChild(nm);
+
+        if (count > 0) {
+          const badge = document.createElement('div');
+          badge.className = 'c-badge';
+          badge.textContent = 'ออก ' + count + ' ลูก';
+          cell.appendChild(badge);
+        }
+        board.appendChild(cell);
+      });
+    }
+
+    function shakeDice() {
+      if (isShaking) return;
+      isShaking = true;
+      isLidClosed = true;
+
+      const lid = document.getElementById('bowlLid');
+      const bowl = document.getElementById('bowlWrap');
+      const btnShake = document.getElementById('btnShake');
+      const btnOpen = document.getElementById('btnOpen');
+
+      lid.classList.remove('open');
+      renderBoard([]);
+      document.getElementById('resultText').textContent = '🎲 กำลังเขย่าลูกเต๋า...';
+      btnShake.style.display = 'none';
+      btnOpen.style.display = 'none';
+
+      setTimeout(() => {
+        bowl.classList.add('shaking');
+        playShakeSound();
+      }, 220);
+
+      setTimeout(() => {
+        bowl.classList.remove('shaking');
+        currentRoll = [
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6),
+          Math.floor(Math.random() * 6)
+        ];
+
+        currentRoll.forEach((symIdx, i) => {
+          const sym = SYMBOLS[symIdx];
+          const dEl = document.getElementById('dice' + i);
+          dEl.querySelector('.emoji').textContent = sym.emoji;
+          const lbl = dEl.querySelector('.label');
+          lbl.textContent = sym.name;
+          lbl.style.color = sym.color;
+          dEl.style.transform = 'rotate(' + (Math.floor(Math.random() * 24) - 12) + 'deg)';
+        });
+
+        isShaking = false;
+        document.getElementById('resultText').textContent = '🤫 เขย่าเสร็จแล้ว กดเปิดฝาได้เลย!';
+        btnOpen.style.display = 'block';
+        btnShake.style.display = 'block';
+        btnShake.textContent = '🔄 เขย่าใหม่';
+      }, 920);
+    }
+
+    function openLid() {
+      if (isShaking || !isLidClosed) return;
+      isLidClosed = false;
+
+      const lid = document.getElementById('bowlLid');
+      lid.classList.add('open');
+
+      document.getElementById('btnOpen').style.display = 'none';
+      document.getElementById('btnShake').textContent = '🎲 ปิดฝา & เขย่า';
+
+      const names = currentRoll.map(id => SYMBOLS[id].emoji + ' ' + SYMBOLS[id].name);
+      document.getElementById('resultText').textContent = names.join('  •  ');
+      renderBoard(currentRoll);
+      addHistory(names);
+    }
+
+    function addHistory(names) {
+      roundCount += 1;
+      const list = document.getElementById('historyList');
+      if (roundCount === 1) list.innerHTML = '';
+
+      const row = document.createElement('div');
+      row.className = 'h-item';
+
+      const left = document.createElement('span');
+      left.style.color = '#94a3b8';
+      left.textContent = 'รอบที่ ' + roundCount;
+
+      const right = document.createElement('strong');
+      right.style.color = '#facc15';
+      right.textContent = names.join('  ');
+
+      row.appendChild(left);
+      row.appendChild(right);
+      list.insertBefore(row, list.firstChild);
+    }
+
+    function clearHistory() {
+      roundCount = 0;
+      document.getElementById('historyList').innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:8px;">ยังไม่มีประวัติการเขย่า</div>';
+    }
+
+    renderBoard([0, 1, 2]);
+  </script>
+</body>
+</html>
+       
