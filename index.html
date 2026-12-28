@@ -482,11 +482,24 @@
 
     renderBoard([0, 1, 2]);
   </script>
-  <script>
+ <div id="offlineBadge" style="margin-top:12px;font-size:11px;color:#94a3b8;text-align:center;">⏳ กำลังเตรียมระบบเล่นออฟไลน์...</div>
+<script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        const badge = document.getElementById('offlineBadge');
+        if (badge) {
+          badge.textContent = '✅ บันทึกลงเครื่องแล้ว (ปิดเน็ตก็เล่นได้ 100%)';
+          badge.style.color = '#4ade80';
+        }
+      }).catch(() => {
+        const badge = document.getElementById('offlineBadge');
+        if (badge) badge.textContent = '⚠️ เปิดผ่านลิงก์เว็บเพื่อบันทึกออฟไลน์';
+      });
+    });
   }
 </script>
+
 
 </body>
 </html>
